@@ -1,0 +1,1 @@
+{"name":"clockin-website","version":"1.0.0","private":true,"description":"線上打卡","engines":{"node":">=18"},"scripts":{"start":"node server.js"}}

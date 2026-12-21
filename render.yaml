@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: clockin
+    runtime: node
+    plan: free
+    buildCommand: echo ok
+    startCommand: npm start
