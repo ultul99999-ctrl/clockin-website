@@ -203,6 +203,9 @@ th{color:#f5c542}.late{color:#ff9d5c;font-weight:700}.ok{color:#8fe388}
       <button class="ghost small" onclick="adminMaintenance(true)">開啟維修模式</button>
       <button class="ghost small" onclick="adminMaintenance(false)">關閉維修模式</button>
     </div>
+    <div class="card"><h2>✉️ 註冊通知信</h2><div id="notifyInfo"></div>
+      <button class="small" onclick="adminTestNotify()">寄測試通知信到我的信箱</button>
+    </div>
     <div class="card"><h2>📝 待開通申請</h2><div id="adminPending"></div></div>
     <div class="card"><h2>🔑 密碼重設申請（老闆）</h2><div id="adminResets"></div></div>
     <div class="card"><h2>🏢 公司列表</h2><div id="adminCompanies"></div></div>
@@ -456,6 +459,7 @@ async function loadAdmin(){
     $('adminMain').classList.remove('hidden');
     const v=d.visits;
     $('visitsInfo').innerHTML='總造訪 <b>'+v.total+'</b>・今天 '+v.today+'・昨天 '+v.yesterday+'・近 7 天 '+v.week+(v.since?'・開始統計 '+v.since:'')+'（同一個 IP 一天計 1 次）'+(d.maintenance?'<br><span class="late">維修模式開啟中</span>':'');
+    $('notifyInfo').innerHTML='有人註冊公司時寄信通知你：'+(d.notifyEnabled?'<b>已開啟</b>':'<b>未開啟</b><br><span style="color:#a99f83">寄信金鑰或通知信箱還沒設定好，設定後重新整理就會顯示已開啟。</span>');
     const pendingCompanies=d.companies.filter(c=>c.status==='pending');
     $('adminPending').innerHTML=pendingCompanies.length?pendingCompanies.map(c=>
       '<div class="row"><span><b>'+esc(c.name)+'</b> <span class="tag">待開通</span><br><span style="color:#a99f83">老闆 '+esc(c.ownerName)+'（'+esc(c.ownerAccount)+'，'+esc(c.ownerEmail)+'）'+(c.createdAt?'・申請於 '+esc(String(c.createdAt).slice(0,10)):'')+'</span></span><span><button class="small" onclick="adminCompany(\''+c.id+'\',\'activate\')">開通公司</button></span></div>').join('')
@@ -485,6 +489,10 @@ async function adminCompany(companyId,action,name){
 }
 async function adminReset(requestId,approve){
   try{const d=await api('/api/admin/review-reset',{requestId,approve});await showOk(d.message);loadAdmin();}
+  catch(e){showWarn(e.message);}
+}
+async function adminTestNotify(){
+  try{const d=await api('/api/admin/test-notify',{});if(d.ok)await showOk(d.message);else showWarn(d.message);}
   catch(e){showWarn(e.message);}
 }
 async function adminMaintenance(on){
